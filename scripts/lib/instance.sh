@@ -31,7 +31,23 @@ BALCAO_STOP_TIMEOUT=${BALCAO_STOP_TIMEOUT:-10}
 balcao_pidfile() { printf '%s/%s.pid\n' "$BALCAO_PID_DIR" "$1"; }
 
 # Hora de início do processo, usada para distinguir o nosso processo de outro que herdou o mesmo PID.
-balcao_proc_started() { ps -o lstart= -p "$1" 2>/dev/null | sed -e 's/^ *//' -e 's/ *$//'; }
+#
+# No Linux usa o starttime de /proc/<pid>/stat (ticks desde o boot): não muda quando o relógio é
+# ajustado. O lstart do ps é recalculado a partir da hora do boot, então um ajuste de relógio (ex.: o
+# WSL sincronizando a hora depois de suspender) muda o valor e faria o down.sh achar que o PID é de
+# outro processo. No macOS, sem /proc, fica o lstart.
+balcao_proc_started() {
+  local stat
+  if [ -d /proc/self ]; then
+    stat=$(cat "/proc/$1/stat" 2>/dev/null) || return 0
+    # O 2º campo (nome) pode ter espaços e parênteses: corta até o último ") ". Depois dele vem o
+    # 3º campo; o starttime é o 22º, ou seja, o 20º do que sobra.
+    stat=${stat##*) }
+    echo "boot+$(echo "$stat" | cut -d' ' -f20)"
+  else
+    ps -o lstart= -p "$1" 2>/dev/null | sed -e 's/^ *//' -e 's/ *$//'
+  fi
+}
 
 balcao_group_alive() { kill -0 -- "-$1" 2>/dev/null; }
 
