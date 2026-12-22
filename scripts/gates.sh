@@ -24,4 +24,14 @@ for dir in . api web; do
   fi
 done
 
+# Os tipos do Prisma Client são gerados, não versionados; sem eles o G1 da API acusaria erros falsos.
+# Algumas versões do npm bloqueiam o postinstall que faria isso, então geramos aqui se faltar.
+if [ ! -f api/node_modules/.prisma/client/index.d.ts ]; then
+  echo "Gerando o Prisma Client..."
+  (cd api && npx --no-install prisma generate >/dev/null) || {
+    echo "erro: prisma generate falhou" >&2
+    exit 2
+  }
+fi
+
 exec node scripts/gates/run.mjs "$@"
