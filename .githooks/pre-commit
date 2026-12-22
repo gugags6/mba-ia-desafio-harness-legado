@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Pre-commit do Balcão: typecheck e lint de api/ e web/ sobre o conteúdo STAGED (o que vai no commit).
+# Ativado pelo scripts/up.sh (git config core.hooksPath .githooks), em cada clone e worktree.
+#
+# Verificações (IDs do scripts/gates/run.mjs):
+#   G1          tsc --noEmit -p api/tsconfig.json  e  tsc --noEmit -p web/tsconfig.json
+#   G2 G5 G12   eslint api web --max-warnings 0 (uma execução só; as regras de G5 e G12 vivem no
+#               mesmo eslint.config.mjs. Pedir só G2 descartaria as linhas G5/G12 e deixaria passar
+#               um lint com erro.)
+set -u
+
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+. "$ROOT/scripts/lib/deps.sh"
+balcao_require_node || exit 1
+balcao_ensure_deps "$ROOT" || exit 1
+
+# Exporta o índice para uma pasta temporária: assim uma correção que ainda não foi para o "git add"
+# não esconde o erro do que está sendo commitado. As dependências vêm da worktree, por symlink.
+SNAP=$(mktemp -d "${TMPDIR:-/tmp}/balcao-pre-commit.XXXXXX") || exit 1
+trap 'rm -rf "$SNAP"' EXIT
+git checkout-index --all --prefix="$SNAP/" || exit 1
+for dir in . api web; do
+  [ -d "$SNAP/$dir" ] && ln -s "$ROOT/$dir/node_modules" "$SNAP/$dir/node_modules"
+done
+
+echo "pre-commit: typecheck e lint de api/ e web/ sobre o conteúdo staged"
+if ! node "$SNAP/scripts/gates/run.mjs" G1 G2 G5 G12; then
+  echo "" >&2
+  echo "pre-commit: commit bloqueado. Corrija as violações acima, rode 'git add' e tente de novo." >&2
+  exit 1
+fi
