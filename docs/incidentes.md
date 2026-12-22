@@ -34,6 +34,14 @@ Erros reais cometidos por agentes (Claude Code) durante a construção do harnes
 - **Prevenção adicionada:** `scripts/lib/instance.sh` (`balcao_proc_started`) passou a usar, no Linux, o `starttime` de `/proc/<pid>/stat`, que conta ticks desde o boot e não muda com ajuste de relógio. O macOS, sem `/proc`, mantém o `lstart`. A validação das duas worktrees foi refeita do zero com a correção: os 10 passos e a caixa-preta nas duas cópias passaram.
 - **Commit:** `b207b45`
 
+## Incidente 5: `up.sh` parado em silêncio com o Docker travado
+
+- **O que aconteceu:** ao validar o fork num clone novo, como o avaliador faria, o agente rodou `./scripts/up.sh` e ele ficou 10 minutos sem imprimir uma linha. O Docker Desktop estava de pé, mas sem responder, e o `docker info` da checagem de pré-requisitos nunca retornava.
+- **Contexto:** validação final do fork (fluxo do avaliador do `ENUNCIADO.md`, passo 1).
+- **Causa:** as checagens do Docker no `up.sh` e no `down.sh` não tinham limite de tempo. O script tratava "Docker ausente" e "Docker parado", mas não "Docker que não responde".
+- **Prevenção adicionada:** `scripts/lib/instance.sh` ganhou `balcao_timeout` (em bash puro, porque o macOS não traz o comando `timeout`) e `balcao_docker_ok`. O `up.sh` e o `down.sh` desistem depois de `BALCAO_DOCKER_TIMEOUT` segundos (padrão 20). O `up.sh` sai com "o Docker não responde (esperei 20s). Abra ou reinicie o Docker e tente de novo.". Testado com um `docker` falso que nunca responde: a subida falha em segundos com a mensagem, e a derrubada termina sem travar.
+- **Commit:** `f843ba4`
+
 ## Modelo para novas entradas
 
 ```markdown
