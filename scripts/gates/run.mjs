@@ -196,7 +196,7 @@ const only = process.argv.slice(2).map((a) => a.toUpperCase())
 const selected = only.length ? CHECKS.filter((c) => c.ids.some((id) => only.includes(id))) : CHECKS
 
 const shownIds = only.length ? only : [...new Set(selected.flatMap((c) => c.ids))]
-console.log(`Gates do Balcão: ${shownIds.join(' ')}`)
+console.log(`Gates do Balcão: ${shownIds.join(' ')}${only.length ? ' (só os selecionados)' : ''}`)
 const started = Date.now()
 const results = await Promise.all(
   selected.map(async (check) => {
@@ -224,7 +224,7 @@ const all = [...new Set(results.flatMap((r) => r.lines))].sort((a, b) => {
 console.log(`Logs das ferramentas: ${LOGS}`)
 console.log(`Tempo total: ${((Date.now() - started) / 1000).toFixed(1)}s`)
 if (all.length === 0) {
-  console.log('\nTodos os gates passaram.')
+  console.log(only.length ? `\nOs gates selecionados passaram (${only.join(' ')}).` : '\nTodos os gates passaram.')
   process.exit(0)
 }
 console.log(`\n== Violações (${all.length}) ==`)
