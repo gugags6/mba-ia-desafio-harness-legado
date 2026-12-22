@@ -87,8 +87,12 @@ module.exports = {
   options: {
     tsPreCompilationDeps: true,
     moduleSystems: ['cjs', 'es6'],
+    // Pacotes de terceiros não são analisados por dentro, mas os imports que apontam para eles continuam
+    // no grafo. Atenção: não colocar node_modules em `exclude`, que apaga também essas arestas e
+    // desliga G4 (@prisma/client), G6 (express/multer) e G7 (openai) sem nenhum aviso.
     doNotFollow: { path: '(^|/)node_modules/' },
-    exclude: { path: '(^|/)(node_modules|dist)/' },
+    // Só saída de build (no .gitignore); nenhum arquivo-fonte de api/ ou web/ fica de fora.
+    exclude: { path: '(^|/)dist/' },
     enhancedResolveOptions: {
       extensions: ['.ts', '.tsx', '.d.ts', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.json'],
       exportsFields: ['exports'],
