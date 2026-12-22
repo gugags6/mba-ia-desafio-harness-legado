@@ -44,7 +44,8 @@ balcao_proc_start() {
   shift 2
   mkdir -p "$BALCAO_PID_DIR" "$(dirname "$log")"
   set -m
-  "$@" >>"$log" 2>&1 </dev/null &
+  # nohup: o serviço continua no ar quando o terminal que rodou o up.sh é fechado.
+  nohup "$@" >>"$log" 2>&1 </dev/null &
   pid=$!
   set +m
   started=$(balcao_proc_started "$pid")
@@ -60,3 +61,17 @@ balcao_proc_start() {
 # Lê um campo (chave=valor) de um arquivo de PID.
 balcao_pidfile_get() { grep -E "^$2=" "$1" 2>/dev/null | head -1 | cut -d= -f2-; }
 
+# Diz se o serviço registrado está vivo e é nosso (mesmo PID e mesma hora de início).
+# Imprime o PID e retorna 0 se estiver rodando. Uso: balcao_proc_running <nome>
+balcao_proc_running() {
+  local file pid started now
+  file=$(balcao_pidfile "$1")
+  [ -f "$file" ] || return 1
+  pid=$(balcao_pidfile_get "$file" pid)
+  started=$(balcao_pidfile_get "$file" started)
+  case "$pid" in '' | *[!0-9]*) return 1 ;; esac
+  [ "$pid" -gt 1 ] || return 1
+  now=$(balcao_proc_started "$pid")
+  [ -n "$now" ] && [ "$now" = "$started" ] || return 1
+  echo "$pid"
+}

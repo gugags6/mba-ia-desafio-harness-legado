@@ -4,7 +4,7 @@ Balcão: central de chamados. `api/` (Express + Prisma + worker de triagem), `we
 
 ## Comandos (rodar na raiz da worktree)
 
-- `./scripts/up.sh`: hoje só ativa o hook de pre-commit (`core.hooksPath=.githooks`). A subida isolada de banco, API, worker e front ainda não está nele. Até lá, siga os passos manuais do `README.md`.
+- `./scripts/up.sh`: sobe a instância desta worktree (Postgres próprio, migrations, seed idempotente, API, worker e front, com portas próprias) e ativa o hook. Pode rodar de novo sem duplicar nada. Endereços e config ficam em `.balcao/instance.env`, e os logs em `.balcao/logs/`.
 - `./scripts/down.sh`: derruba só o que esta worktree registrou em `.balcao/` (front, worker, API e o Postgres dela). Preserva os dados e pode rodar várias vezes.
 - `bash scripts/gates.sh`: roda G1 a G12. Imprime uma linha por violação (`<ID> <arquivo>`) e sai com 1 se alguma falhar.
 - `bash scripts/gates.sh G1 G2 G5 G12`: roda só os IDs citados. É o que o pre-commit executa, sobre o conteúdo staged.

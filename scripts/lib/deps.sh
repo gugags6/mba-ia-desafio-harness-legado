@@ -8,14 +8,15 @@ balcao_require_node() {
   fi
 }
 
-# Instala só o que falta, sempre com npm ci (respeita os lockfiles), e gera o Prisma Client se faltar.
+# Instala só o que falta ou está desatualizado, sempre com npm ci (respeita os lockfiles), e gera o Prisma Client se faltar.
 # Uso: balcao_ensure_deps <raiz do repositório>
 balcao_ensure_deps() {
   local root=$1 dir
   for dir in . api web; do
-    if [ ! -d "$root/$dir/node_modules" ]; then
+    # Instala se não há node_modules ou se o lockfile mudou depois da última instalação (ex.: git pull).
+    if [ ! -d "$root/$dir/node_modules" ] || [ "$root/$dir/package-lock.json" -nt "$root/$dir/node_modules/.package-lock.json" ]; then
       echo "Instalando dependências em $dir (npm ci)..."
-      (cd "$root/$dir" && npm ci --no-audit --no-fund --loglevel=error) || {
+      (cd "$root/$dir" && npm ci --no-audit --no-fund --no-update-notifier --loglevel=error) || {
         echo "erro: npm ci falhou em $dir" >&2
         return 2
       }
