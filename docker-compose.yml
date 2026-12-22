@@ -4,11 +4,16 @@ services:
     environment:
       POSTGRES_USER: balcao
       POSTGRES_PASSWORD: balcao
-      POSTGRES_DB: balcao
+      POSTGRES_DB: ${BALCAO_DB_NAME:-balcao}
     ports:
-      - "5432:5432"
+      - "${BALCAO_DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U balcao -d ${BALCAO_DB_NAME:-balcao}"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
 
 volumes:
   pgdata:
