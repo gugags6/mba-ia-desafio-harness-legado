@@ -16,7 +16,7 @@ export const loginSchema = z.object({
   password: z.string(),
 })
 
-export function serializeUser(user: any) {
+export function serializeUser(user: { id: string; name: string; email: string; role: string }) {
   return { id: user.id, name: user.name, email: user.email, role: user.role }
 }
 
@@ -29,6 +29,10 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(input.password, 10)
     const user = await this.users.create({ name: input.name, email: input.email, passwordHash, role: 'customer' })
     return serializeUser(user)
+  }
+
+  getUserById(id: string) {
+    return this.users.findById(id)
   }
 
   async login(input: z.infer<typeof loginSchema>) {

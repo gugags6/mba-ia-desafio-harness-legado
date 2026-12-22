@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { AuthService, EmailTakenError, InvalidCredentialsError } from './auth-service'
 import { NewUser, UserRepository } from '../repositories/user-repository'
 
+type StoredUser = NonNullable<Awaited<ReturnType<UserRepository['findById']>>>
+
 class FakeUserRepository implements UserRepository {
-  users: any[] = []
+  users: StoredUser[] = []
 
   async findById(id: string) {
     return this.users.find((u) => u.id === id) || null
@@ -13,8 +15,8 @@ class FakeUserRepository implements UserRepository {
     return this.users.find((u) => u.email === email) || null
   }
 
-  async create(data: NewUser): Promise<any> {
-    const user = { id: `u${this.users.length + 1}`, role: 'customer', createdAt: new Date(), ...data }
+  async create(data: NewUser): Promise<StoredUser> {
+    const user = { id: `u${this.users.length + 1}`, createdAt: new Date(), ...data, role: data.role ?? 'customer' }
     this.users.push(user)
     return user
   }
@@ -33,6 +35,13 @@ describe('AuthService', () => {
     await expect(service.register({ name: 'Outra', email: 'maria@x.com', password: '12345678' })).rejects.toBeInstanceOf(
       EmailTakenError,
     )
+  })
+
+  it('busca usuário pelo id e devolve null quando não existe', async () => {
+    const service = new AuthService(new FakeUserRepository())
+    const created = await service.register({ name: 'Maria', email: 'maria@x.com', password: '12345678' })
+    expect((await service.getUserById(created.id))?.email).toBe('maria@x.com')
+    expect(await service.getUserById('nao-existe')).toBeNull()
   })
 
   it('faz login com a senha certa e recusa a errada', async () => {

@@ -1,0 +1,5 @@
+const DESTINO = 'http://127.0.0.1:4010/avisos'
+
+export function destinoDoAviso(chamado: string): string {
+  return `${DESTINO}/${chamado}`
+}

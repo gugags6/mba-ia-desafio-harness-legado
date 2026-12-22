@@ -1,0 +1,5 @@
+import type { Ticket } from '@prisma/client'
+
+export function primeiroDaFila(fila: Ticket[]): string | undefined {
+  return fila[0]?.id
+}

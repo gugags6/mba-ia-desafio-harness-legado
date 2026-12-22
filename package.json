@@ -1,0 +1,20 @@
+{
+  "name": "balcao-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ferramentas do harness do Balcão (gates). A API e o front têm os próprios package.json.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "gates": "bash scripts/gates.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "knip": "^6.57.0",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.77.0"
+  }
+}
