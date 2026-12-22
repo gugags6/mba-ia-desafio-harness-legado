@@ -51,6 +51,31 @@ balcao_proc_started() {
 
 balcao_group_alive() { kill -0 -- "-$1" 2>/dev/null; }
 
+# Roda um comando com limite de tempo (em bash puro: o macOS não traz o comando `timeout`).
+# Retorna o código do comando, ou 124 se o limite estourar. Uso: balcao_timeout <segundos> <comando> [args...]
+balcao_timeout() {
+  local secs=$1 pid watcher rc
+  shift
+  "$@" &
+  pid=$!
+  ( sleep "$secs" && touch "${TMPDIR:-/tmp}/balcao-timeout.$pid" && kill -TERM "$pid" 2>/dev/null ) &
+  watcher=$!
+  wait "$pid"
+  rc=$?
+  kill "$watcher" 2>/dev/null
+  wait "$watcher" 2>/dev/null
+  if [ -e "${TMPDIR:-/tmp}/balcao-timeout.$pid" ]; then
+    rm -f "${TMPDIR:-/tmp}/balcao-timeout.$pid"
+    return 124
+  fi
+  return "$rc"
+}
+
+# O Docker às vezes fica de pé sem responder (ex.: Docker Desktop travado); sem limite, o docker info
+# esperaria para sempre e a subida ficaria parada sem nenhuma mensagem.
+BALCAO_DOCKER_TIMEOUT=${BALCAO_DOCKER_TIMEOUT:-20}
+balcao_docker_ok() { balcao_timeout "$BALCAO_DOCKER_TIMEOUT" docker info >/dev/null 2>&1; }
+
 # Inicia um serviço no seu próprio grupo de processos e grava o arquivo de PID.
 # Uso: balcao_proc_start <nome> <log> <comando> [args...]
 # Com job control (set -m), o job em segundo plano vira líder de um grupo novo (PGID = PID),

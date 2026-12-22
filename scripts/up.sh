@@ -31,7 +31,7 @@ balcao_require_node || exit 2
 node_major=$(node -p 'process.versions.node.split(".")[0]')
 [ "$node_major" -ge 22 ] || fail "Node.js $node_major encontrado; o Balcão precisa do 22 ou superior."
 command -v docker >/dev/null 2>&1 || fail "docker não encontrado no PATH."
-docker info >/dev/null 2>&1 || fail "o Docker não responde. Abra o Docker e tente de novo."
+balcao_docker_ok || fail "o Docker não responde (esperei ${BALCAO_DOCKER_TIMEOUT}s). Abra ou reinicie o Docker e tente de novo."
 docker compose version >/dev/null 2>&1 || fail "o plugin 'docker compose' (v2) não está instalado."
 
 mkdir -p "$BALCAO_PID_DIR" "$BALCAO_LOG_DIR" "$BALCAO_UPLOAD_DIR"

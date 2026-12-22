@@ -93,7 +93,7 @@ stop_database() {
     say "postgres" "docker não encontrado; container não verificado"
     return
   fi
-  if ! docker info >/dev/null 2>&1; then
+  if ! balcao_docker_ok; then
     say "postgres" "Docker não responde; container não verificado"
     return
   fi
